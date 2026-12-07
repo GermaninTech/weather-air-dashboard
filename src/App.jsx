@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { searchCity, getWeather, describeCode } from "./api.js";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const DEFAULT_CITY = {
   name: "Barcelona",
@@ -53,6 +54,13 @@ export default function App() {
     setQuery("");
   }
 
+    // Convierte las 48 primeras horas en datos que entiende el gráfico
+  const hourly = weather
+    ? weather.hourly.time.slice(0, 48).map((t, i) => ({
+        hora: new Date(t).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }),
+        temp: weather.hourly.temperature_2m[i],
+      }))
+    : [];
   return (
     <main className="app">
       <header className="top">
@@ -84,20 +92,48 @@ export default function App() {
       {loading && <p>Cargando datos de {city.name}…</p>}
       {error && <p className="error">{error}</p>}
 
-      {weather && !loading && (
-        <section className="hero">
-          <p className="place">
-            {city.name}
-            {city.country ? `, ${city.country}` : ""}
-          </p>
-          <p className="temp">{Math.round(weather.current.temperature_2m)}°</p>
-          <p className="desc">{describeCode(weather.current.weather_code)}</p>
-          <p className="facts">
-            Sensación {Math.round(weather.current.apparent_temperature)}° ·
-            Humedad {weather.current.relative_humidity_2m}% ·
-            Viento {Math.round(weather.current.wind_speed_10m)} km/h
-          </p>
-        </section>
+           {weather && !loading && (
+        <>
+          <section className="hero">
+            <p className="place">
+              {city.name}
+              {city.country ? `, ${city.country}` : ""}
+            </p>
+            <p className="temp">{Math.round(weather.current.temperature_2m)}°</p>
+            <p className="desc">{describeCode(weather.current.weather_code)}</p>
+            <p className="facts">
+              Sensación {Math.round(weather.current.apparent_temperature)}° ·
+              Humedad {weather.current.relative_humidity_2m}% ·
+              Viento {Math.round(weather.current.wind_speed_10m)} km/h
+            </p>
+          </section>
+
+          <section className="panel">
+            <h2>Próximas 48 horas</h2>
+            <div className="chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={hourly}>
+                  <defs>
+                    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0e7c86" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#0e7c86" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="hora" interval={7} tick={{ fontSize: 12 }} />
+                  <YAxis unit="°" width={40} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={(v) => [`${v}°`, "Temperatura"]} />
+                  <Area
+                    type="monotone"
+                    dataKey="temp"
+                    stroke="#0e7c86"
+                    strokeWidth={2}
+                    fill="url(#t)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        </>
       )}
     </main>
   );
