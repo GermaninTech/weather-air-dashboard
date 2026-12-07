@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { searchCity, getWeather, describeCode } from "./api.js";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { searchCity, getWeather, getAir, describeCode, describeAqi } from "./api.js";
 
 const DEFAULT_CITY = {
   name: "Barcelona",
@@ -14,16 +14,19 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [weather, setWeather] = useState(null);
+  const [air, setAir] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+    useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError("");
-    getWeather(city)
-      .then((data) => {
-        if (!cancelled) setWeather(data);
+    Promise.all([getWeather(city), getAir(city)])
+      .then(([w, a]) => {
+        if (cancelled) return;
+        setWeather(w);
+        setAir(a);
       })
       .catch((e) => {
         if (!cancelled) setError(e.message);
@@ -61,6 +64,8 @@ export default function App() {
         temp: weather.hourly.temperature_2m[i],
       }))
     : [];
+  const aqi = air?.current?.european_aqi;
+  const aqiInfo = describeAqi(aqi);
   return (
     <main className="app">
       <header className="top">
@@ -133,6 +138,51 @@ export default function App() {
               </ResponsiveContainer>
             </div>
           </section>
+                    <div className="two">
+            <section className="panel">
+              <h2>Calidad del aire</h2>
+              <p className="aqi" style={{ color: aqiInfo.color }}>
+                {aqi ?? "–"} <span>{aqiInfo.label}</span>
+              </p>
+              <dl className="pollutants">
+                <div>
+                  <dt>PM2.5</dt>
+                  <dd>{air?.current?.pm2_5 ?? "–"} µg/m³</dd>
+                </div>
+                <div>
+                  <dt>PM10</dt>
+                  <dd>{air?.current?.pm10 ?? "–"} µg/m³</dd>
+                </div>
+                <div>
+                  <dt>Ozono</dt>
+                  <dd>{air?.current?.ozone ?? "–"} µg/m³</dd>
+                </div>
+                <div>
+                  <dt>NO₂</dt>
+                  <dd>{air?.current?.nitrogen_dioxide ?? "–"} µg/m³</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="panel">
+              <h2>Próximos 7 días</h2>
+              <ul className="days">
+                {weather.daily.time.map((d, i) => (
+                  <li key={d}>
+                    <span>
+                      {new Date(d).toLocaleDateString("es", { weekday: "short", day: "numeric" })}
+                    </span>
+                    <span className="muted">{describeCode(weather.daily.weather_code[i])}</span>
+                    <span>{weather.daily.precipitation_probability_max[i] ?? 0}%</span>
+                    <strong>
+                      {Math.round(weather.daily.temperature_2m_max[i])}° /{" "}
+                      {Math.round(weather.daily.temperature_2m_min[i])}°
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </>
       )}
     </main>

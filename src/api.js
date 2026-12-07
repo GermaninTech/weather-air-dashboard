@@ -51,3 +51,14 @@ export function describeCode(code) {
   if (code <= 86) return "Nevadas";
   return "Tormenta";
 }
+
+// Escala del índice europeo de calidad del aire
+export function describeAqi(aqi) {
+  if (aqi == null) return { label: "Sin datos", color: "#8896a3" };
+  if (aqi <= 20) return { label: "Muy buena", color: "#1b998b" };
+  if (aqi <= 40) return { label: "Buena", color: "#5aa469" };
+  if (aqi <= 60) return { label: "Moderada", color: "#e0a800" };
+  if (aqi <= 80) return { label: "Mala", color: "#e4572e" };
+  if (aqi <= 100) return { label: "Muy mala", color: "#b5233a" };
+  return { label: "Extremadamente mala", color: "#6b1d5c" };
+}
