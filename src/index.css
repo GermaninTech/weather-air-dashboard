@@ -23,11 +23,6 @@ body {
   padding: 24px 16px;
 }
 
-h1 {
-  margin: 0 0 24px;
-  font-size: 1.5rem;
-}
-
 .place {
   margin: 0;
   color: var(--muted);
@@ -53,4 +48,79 @@ h1 {
 .error {
   color: #b5233a;
   font-weight: 600;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+input {
+  padding: 10px 14px;
+  border: 1px solid #d3dde5;
+  border-radius: 10px;
+  min-width: 220px;
+}
+
+.search button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.results {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #d3dde5;
+}
+
+.results button {
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.results button:hover {
+  background: var(--bg);
+}
+
+.results span {
+  color: var(--muted);
 }
