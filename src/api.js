@@ -38,3 +38,16 @@ export async function getAir({ latitude, longitude }) {
     `&current=european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide`;
   return getJSON(`${AIR}?${q}`);
 }
+
+// Códigos WMO simplificados
+export function describeCode(code) {
+  if (code === 0) return "Despejado";
+  if (code <= 3) return "Nuboso";
+  if (code <= 48) return "Niebla";
+  if (code <= 57) return "Llovizna";
+  if (code <= 67) return "Lluvia";
+  if (code <= 77) return "Nieve";
+  if (code <= 82) return "Chubascos";
+  if (code <= 86) return "Nevadas";
+  return "Tormenta";
+}
