@@ -185,6 +185,9 @@ export default function App() {
           </div>
         </>
       )}
+        <footer>
+        Datos de <a href="https://open-meteo.com/">Open-Meteo</a>
+      </footer>
     </main>
   );
 }
